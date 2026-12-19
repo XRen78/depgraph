@@ -19,6 +19,7 @@ let targetDir = ".";
 let format = "pretty";
 let failOnCycles = false;
 let outFile = null;
+let summaryOnly = false;
 
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
@@ -26,6 +27,8 @@ for (let i = 0; i < args.length; i++) {
     format = args[++i] || "pretty";
   } else if (a === "--fail-on-cycles") {
     failOnCycles = true;
+  } else if (a === "--summary") {
+    summaryOnly = true;
   } else if (a === "--out" || a === "-o") {
     outFile = args[++i];
   } else if (!a.startsWith("-")) {
@@ -39,7 +42,10 @@ for (let i = 0; i < args.length; i++) {
 const analysis = analyzeProject(targetDir);
 
 let output;
-if (format === "json") {
+if (summaryOnly) {
+  output =
+    `files=${analysis.fileCount} edges=${analysis.edgeCount} cycles=${analysis.cycles.length} orphans=${analysis.orphans.length} entrypoints=${analysis.entrypoints.length}\n`;
+} else if (format === "json") {
   output = JSON.stringify(analysis, null, 2) + "\n";
 } else if (format === "mermaid") {
   output = formatMermaid(analysis);
