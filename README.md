@@ -1,46 +1,45 @@
 # depgraph
 
+[![Release](https://img.shields.io/github/v/release/XRen78/depgraph?style=flat-square&color=58a6ff)](https://github.com/XRen78/depgraph/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B%20zero--deps-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+
 **Zero-dependency JS/TS static dependency graph analyzer** — detect circular imports, find orphan files, compute module coupling metrics, and export **Mermaid** or **Graphviz DOT** architecture diagrams.
 
-## Features
+```text
+$ depgraph ./src
+Analyzed 24 file(s), 41 internal dependency edge(s).
 
-- **Zero npm dependencies** — pure Node.js (18+).
-- **Circular dependency detection** — finds exact import cycles (`a.js -> b.js -> a.js`) with `--fail-on-cycles` for CI gates.
-- **Orphan & entrypoint detection** — spots dead/unused modules and root entrypoints.
-- **Diagram export** — generates ready-to-paste **Mermaid** (`--format mermaid`) and **Graphviz DOT** (`--format dot`) graphs.
+Circular dependencies (1):
+  ! auth/session.ts -> auth/token.ts -> auth/session.ts
+
+Entrypoints (2): index.ts, cli.ts
+Isolated/orphan files (1): legacy/old-helper.ts
+
+Most imported modules:
+   11x  utils/logger.ts  (imports 0)
+    7x  config/env.ts    (imports 1)
+```
 
 ## Quickstart
 
 ```bash
-# Analyze current project
-node bin/depgraph.js ./src
+# Install directly from GitHub
+npm install -g github:XRen78/depgraph
+
+# Analyze a JS/TS codebase
+depgraph ./src
 
 # Fail CI if any circular import exists
-node bin/depgraph.js ./src --fail-on-cycles
+depgraph ./src --fail-on-cycles
 
-# Export a Mermaid diagram for your README
-node bin/depgraph.js ./src --format mermaid --out graph.mmd
-
-# Export JSON metrics
-node bin/depgraph.js ./src --format json
+# Export a Mermaid diagram ready for GitHub READMEs
+depgraph ./src --format mermaid --out graph.mmd
 ```
 
-## Programmatic API
+## Contributing
 
-```js
-import { analyzeProject, formatMermaid } from "depgraph";
-
-const report = analyzeProject("./src");
-console.log("Cycles:", report.cycles);
-console.log("Orphans:", report.orphans);
-console.log(formatMermaid(report));
-```
-
-## Running Tests
-
-```bash
-npm test
-```
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
