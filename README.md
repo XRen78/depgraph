@@ -37,6 +37,13 @@ depgraph ./src --fail-on-cycles
 depgraph ./src --format mermaid --out graph.mmd
 ```
 
+## TypeScript module files
+
+The analyzer scans `.mts` and `.cts` files. Relative imports ending in
+`.mjs` or `.cjs` link to the matching `.mts` or `.cts` source when the exact
+runtime file is absent. This is a static graph heuristic, not a full
+TypeScript module resolver.
+
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md).

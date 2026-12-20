@@ -33,3 +33,27 @@ test("detects circular dependencies, orphans, and renders Mermaid/DOT", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("follows NodeNext .mjs/.cjs import paths to .mts/.cts source files", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "depgraph-nodenext-"));
+  try {
+    const fixtures = {
+      "entry.mts": 'import "./helper.mjs";\nimport "./legacy.cjs";',
+      "helper.mts": 'export * from "./entry.mjs";',
+      "helper.ts": "export {};",
+      "legacy.cts": "export {};",
+      "external.mts": 'import "./missing.cjs";',
+      "missing.mts": "export {};",
+    };
+    for (const [file, contents] of Object.entries(fixtures)) {
+      fs.writeFileSync(path.join(dir, file), contents);
+    }
+    const result = analyzeProject(dir);
+    assert.deepEqual(result.graph["entry.mts"], ["helper.mts", "legacy.cts"]);
+    assert.deepEqual(result.graph["helper.mts"], ["entry.mts"]);
+    assert.deepEqual(result.cycles, [["entry.mts", "helper.mts", "entry.mts"]]);
+    assert.deepEqual(result.unresolved, [{ from: "external.mts", specifier: "./missing.cjs" }]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
