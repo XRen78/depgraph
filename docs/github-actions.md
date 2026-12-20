@@ -28,12 +28,12 @@ jobs:
       - name: Check for circular imports
         run: >-
           npm exec --yes --ignore-scripts
-          --package=https://codeload.github.com/XRen78/depgraph/tar.gz/4633422a4f88b7b149c939d68ae4203004fe9352
+          --package=https://codeload.github.com/XRen78/depgraph/tar.gz/1cd9d5e28810e033b48156e6475eeeb0db5e5230
           -- depgraph ./src --fail-on-cycles
 ```
 
 The check prints the detected cycles and exits with status 1 when it finds
-one. The workflow does not install your project's dependencies. It scans
+one. Status 2 means invalid options or an analysis/output error. The workflow does not install your project's dependencies. It scans
 relative imports statically, so it is not a substitute for the TypeScript
 compiler and does not resolve custom aliases. Start by scanning a directory
 with few existing cycles or run the command locally without
