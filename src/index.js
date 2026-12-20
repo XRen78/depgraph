@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DEFAULT_EXTENSIONS = [".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"];
+const DEFAULT_EXTENSIONS = [".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts", ".cts"];
 const DEFAULT_IGNORE = new Set([
   "node_modules",
   ".git",
@@ -68,17 +68,28 @@ function resolveImport(fromFile, spec, extensions) {
     return base;
   }
 
-  // 2. Strip .js/.mjs extension when TS imports "./foo.js" for "./foo.ts"
-  const withoutExt = base.replace(/\.(mjs|cjs|js)$/, "");
-  for (const ext of extensions) {
-    const candidate = base + ext;
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return candidate;
+  // 2. Match TypeScript source extensions to explicit JS runtime imports.
+  // Keep exact-file precedence above; do not conflate ESM and CommonJS.
+  const runtimeExt = path.extname(base);
+  const tsExtensions = {
+    ".js": [".ts", ".tsx"],
+    ".mjs": [".mts"],
+    ".cjs": [".cts"],
+  }[runtimeExt];
+  if (tsExtensions) {
+    const stem = base.slice(0, -runtimeExt.length);
+    for (const ext of tsExtensions) {
+      if (!extensions.includes(ext)) continue;
+      const candidate = stem + ext;
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate;
+      }
     }
-    if (withoutExt !== base) {
-      const tsCand = withoutExt + ext;
-      if (fs.existsSync(tsCand) && fs.statSync(tsCand).isFile()) {
-        return tsCand;
+  } else {
+    for (const ext of extensions) {
+      const candidate = base + ext;
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate;
       }
     }
   }
@@ -101,7 +112,8 @@ function toRel(rootDir, filePath) {
 }
 
 /**
- * Find all elementary circular dependency cycles in the directed graph.
+ * Report cycles discovered through DFS back edges, without enumerating every
+ * simple cycle. A directed cycle is present if this returns any results.
  */
 export function findCycles(graph) {
   const visited = new Set();

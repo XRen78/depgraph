@@ -37,6 +37,20 @@ depgraph ./src --fail-on-cycles
 depgraph ./src --format mermaid --out graph.mmd
 ```
 
+See the [GitHub Actions example](docs/github-actions.md) to run the cycle check
+in pull requests without installing project dependencies. The CLI exits with
+status 1 for a detected cycle (with `--fail-on-cycles`) and 2 for invalid
+arguments or an analysis/output error.
+
+## TypeScript module files
+
+The analyzer scans `.mts` and `.cts` files. Relative imports ending in
+`.mjs` or `.cjs` link to the matching `.mts` or `.cts` source when the exact
+runtime file is absent. This is a static graph heuristic, not a full
+TypeScript module resolver. It includes type-only imports in the source graph.
+Import-like text in strings or comments can confuse the heuristic; a cycle
+report is not an exhaustive listing of all overlapping cycle paths.
+
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md).

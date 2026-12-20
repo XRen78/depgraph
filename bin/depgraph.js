@@ -15,31 +15,41 @@ if (args.includes("-V") || args.includes("--version")) {
   process.exit(0);
 }
 
-let targetDir = ".";
+const formats = new Set(["pretty", "json", "mermaid", "dot"]);
+let targetDir;
 let format = "pretty";
 let failOnCycles = false;
-let outFile = null;
+let outFile;
 let summaryOnly = false;
 
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === "--format" || a === "-f") {
-    format = args[++i] || "pretty";
+    format = optionValue(++i, "--format", "a format");
+    if (!formats.has(format)) {
+      usageError(`Unknown format '${format}' (expected: pretty, json, mermaid, dot).`);
+    }
   } else if (a === "--fail-on-cycles") {
     failOnCycles = true;
   } else if (a === "--summary") {
     summaryOnly = true;
   } else if (a === "--out" || a === "-o") {
-    outFile = args[++i];
+    outFile = optionValue(++i, "--out", "a file path");
   } else if (!a.startsWith("-")) {
+    if (targetDir !== undefined) usageError("Expected at most one directory.");
     targetDir = a;
   } else {
-    console.error(`Unknown option '${a}'. Run 'depgraph --help'.`);
-    process.exit(2);
+    usageError(`Unknown option '${a}'.`);
   }
 }
 
-const analysis = analyzeProject(targetDir);
+targetDir ??= ".";
+let analysis;
+try {
+  analysis = analyzeProject(targetDir);
+} catch (error) {
+  fail(`Cannot analyze '${targetDir}': ${error.message}`);
+}
 
 let output;
 if (summaryOnly) {
@@ -51,22 +61,38 @@ if (summaryOnly) {
   output = formatMermaid(analysis);
 } else if (format === "dot") {
   output = formatDot(analysis);
-} else if (format === "pretty") {
-  output = formatPretty(analysis);
 } else {
-  console.error(`Unknown format '${format}' (expected: pretty, json, mermaid, dot)`);
-  process.exit(2);
+  output = formatPretty(analysis);
 }
 
-if (outFile) {
-  fs.writeFileSync(outFile, output, "utf8");
-  console.log(`Wrote ${format} output to ${outFile}`);
+if (outFile !== undefined) {
+  try {
+    fs.writeFileSync(outFile, output, "utf8");
+  } catch (error) {
+    fail(`Cannot write '${outFile}': ${error.message}`);
+  }
+  console.log(`Wrote ${summaryOnly ? "summary" : format} output to ${outFile}`);
 } else {
   process.stdout.write(output);
 }
 
 if (failOnCycles && analysis.cycles.length > 0) {
-  process.exit(1);
+  process.exitCode = 1;
+}
+
+function optionValue(index, option, what) {
+  const value = args[index];
+  if (!value || value.startsWith("-")) usageError(`${option} requires ${what}.`);
+  return value;
+}
+
+function usageError(message) {
+  fail(`${message} Run 'depgraph --help'.`);
+}
+
+function fail(message) {
+  console.error(`depgraph: ${message}`);
+  process.exit(2);
 }
 
 function printHelp() {
@@ -79,6 +105,7 @@ OPTIONS:
   -f, --format <FMT>   Output format: pretty (default), json, mermaid, dot
   -o, --out <FILE>     Write output to a file instead of stdout
       --fail-on-cycles Exit with code 1 if circular dependencies are detected
+      --summary         Print counts on one line
   -h, --help           Show help
   -V, --version        Show version`);
 }
