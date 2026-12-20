@@ -26,5 +26,19 @@
     "cli",
     "zero-dependency"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "files": [
+    "bin/depgraph.js",
+    "src/index.js",
+    "docs/github-actions.md",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XRen78/depgraph.git"
+  },
+  "homepage": "https://github.com/XRen78/depgraph#readme",
+  "bugs": {
+    "url": "https://github.com/XRen78/depgraph/issues"
+  }
 }
