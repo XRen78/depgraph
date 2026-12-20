@@ -37,6 +37,9 @@ depgraph ./src --fail-on-cycles
 depgraph ./src --format mermaid --out graph.mmd
 ```
 
+See the [GitHub Actions example](docs/github-actions.md) to run the cycle check
+in pull requests without installing project dependencies.
+
 ## TypeScript module files
 
 The analyzer scans `.mts` and `.cts` files. Relative imports ending in
