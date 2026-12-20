@@ -112,7 +112,8 @@ function toRel(rootDir, filePath) {
 }
 
 /**
- * Find all elementary circular dependency cycles in the directed graph.
+ * Report cycles discovered through DFS back edges, without enumerating every
+ * simple cycle. A directed cycle is present if this returns any results.
  */
 export function findCycles(graph) {
   const visited = new Set();
